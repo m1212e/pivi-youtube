@@ -11,7 +11,7 @@
 import { execFile } from 'node:child_process';
 import { cachePath, hasCache } from '@pivi/sdk/storage';
 import { promisify } from 'node:util';
-import type { ResolvedStream, SubtitleTrack } from '@pivi/sdk/protocol';
+import type { ResolvedStream, SubtitleTrack, VideoCodec } from '@pivi/sdk/protocol';
 
 const BINARY = process.env.PIVI_YTDLP_BINARY ?? 'yt-dlp';
 
@@ -60,6 +60,10 @@ type YtDlpFormat = {
 	vcodec?: string;
 	acodec?: string;
 	ext: string;
+	height?: number | null;
+	fps?: number | null;
+	tbr?: number | null;
+	protocol?: string;
 	// Set on HLS formats: the master playlist this variant was listed in.
 	manifest_url?: string;
 };
@@ -79,7 +83,7 @@ export type YtDlpInfo = {
 	ext?: string;
 	requested_formats?: YtDlpFormat[];
 	// Every format yt-dlp knows for the video, audio-only ones have no height.
-	formats?: { height?: number | null; vcodec?: string; url?: string; manifest_url?: string }[];
+	formats?: Partial<YtDlpFormat>[];
 	subtitles?: Record<string, YtDlpSubtitleEntry[]>;
 	automatic_captions?: Record<string, YtDlpSubtitleEntry[]>;
 	// A broadcast still running. yt-dlp then reports HLS formats, and the
@@ -207,7 +211,11 @@ function extractTracks(videoId: string, info: YtDlpInfo) {
 	return { video, audio };
 }
 
-export async function resolveStream(videoId: string, maxHeight?: number): Promise<ResolvedStream> {
+export async function resolveStream(
+	videoId: string,
+	maxHeight?: number,
+	codecs?: VideoCodec[]
+): Promise<ResolvedStream> {
 	const output = await runYtDlp([
 		`https://www.youtube.com/watch?v=${videoId}`,
 		'-f',
@@ -222,13 +230,65 @@ export async function resolveStream(videoId: string, maxHeight?: number): Promis
 		'node',
 		...CACHE_ARGS
 	]);
-	return resolveFromInfo(videoId, JSON.parse(output.trim()) as YtDlpInfo);
+	return resolveFromInfo(videoId, JSON.parse(output.trim()) as YtDlpInfo, codecs);
+}
+
+function codecOf(vcodec: string | undefined): VideoCodec | undefined {
+	if (!vcodec) return undefined;
+	if (/^(avc1|avc3|h264)/.test(vcodec)) return 'h264';
+	if (/^(vp09|vp9)/.test(vcodec)) return 'vp9';
+	if (/^av01/.test(vcodec)) return 'av1';
+	if (/^(hev1|hvc1|h265|hevc)/.test(vcodec)) return 'hevc';
+	return undefined;
+}
+
+// A video-only track the player can fetch by byte range, like the ones
+// `bestvideo` picks. YouTube also lists HLS and DASH-fragment variants.
+function isAdaptiveVideo(format: Partial<YtDlpFormat>): format is YtDlpFormat {
+	return (
+		!!format.url &&
+		!!format.height &&
+		format.acodec === 'none' &&
+		(format.ext === 'mp4' || format.ext === 'webm') &&
+		(format.protocol === undefined || format.protocol === 'https')
+	);
+}
+
+// Higher frame rate first, then bitrate, roughly how `bestvideo` ranks.
+function better(a: YtDlpFormat, b: YtDlpFormat): YtDlpFormat {
+	const fps = (b.fps ?? 0) - (a.fps ?? 0);
+	return fps > 0 || (fps === 0 && (b.tbr ?? 0) > (a.tbr ?? 0)) ? b : a;
+}
+
+/**
+ * Swaps the video track yt-dlp picked for one of the same height in the
+ * player's preferred codec (`codecs`, most wanted first). The height stays
+ * exactly what `maxHeight` chose, only the codec changes. A pre-muxed pick is
+ * kept as is, it has no separate video track to swap.
+ */
+export function preferCodec(info: YtDlpInfo, codecs: VideoCodec[] | undefined): YtDlpInfo {
+	const [video, audio] = info.requested_formats ?? [];
+	if (!codecs?.length || !video?.height || !audio) return info;
+	const sameHeight = (info.formats ?? []).filter(
+		(format): format is YtDlpFormat => isAdaptiveVideo(format) && format.height === video.height
+	);
+	for (const codec of codecs) {
+		const matches = sameHeight.filter((format) => codecOf(format.vcodec) === codec);
+		if (matches.length === 0) continue;
+		if (codecOf(video.vcodec) === codec) return info;
+		return { ...info, requested_formats: [matches.reduce(better), audio] };
+	}
+	return info;
 }
 
 /** Split from resolveStream so what yt-dlp reported can be tested without running it. */
-export function resolveFromInfo(videoId: string, info: YtDlpInfo): ResolvedStream {
+export function resolveFromInfo(
+	videoId: string,
+	info: YtDlpInfo,
+	codecs?: VideoCodec[]
+): ResolvedStream {
 	if (info.is_live || info.live_status === 'is_live') return toLiveStream(videoId, info);
-	const { video, audio } = extractTracks(videoId, info);
+	const { video, audio } = extractTracks(videoId, preferCodec(info, codecs));
 	return toResolvedStream(info, video, audio);
 }
 

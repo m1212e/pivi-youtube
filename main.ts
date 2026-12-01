@@ -837,8 +837,8 @@ function main() {
 	// The host calls this whenever its player needs the stream. sessionId is
 	// just the video id for this app, an opaque string as far as the host is
 	// concerned.
-	connection.onRequest(resolveStreamRequest, ({ sessionId, maxHeight }) =>
-		resolveStream(sessionId, maxHeight)
+	connection.onRequest(resolveStreamRequest, ({ sessionId, maxHeight, codecs }) =>
+		resolveStream(sessionId, maxHeight, codecs)
 	);
 
 	// The context is the playlist (or mix) id the video was started from.

@@ -72,3 +72,61 @@ describe('resolveFromInfo for a livestream', () => {
 		expect(stream.videoContainer).toBe('mp4');
 	});
 });
+
+describe('resolveFromInfo with a codec preference', () => {
+	const format = (vcodec: string, height: number, ext: 'mp4' | 'webm', fps = 30, tbr = 1000) => ({
+		url: `https://rr1.googlevideo.com/${vcodec}-${height}-${fps}`,
+		vcodec,
+		acodec: 'none',
+		ext,
+		height,
+		fps,
+		tbr,
+		protocol: 'https'
+	});
+	const audio = {
+		url: 'https://rr1.googlevideo.com/audio',
+		vcodec: 'none',
+		acodec: 'opus',
+		ext: 'webm',
+		protocol: 'https'
+	};
+	const video: YtDlpInfo = {
+		title: 'A video',
+		duration: 100,
+		requested_formats: [format('vp09.00.40.08', 1080, 'webm'), audio],
+		formats: [
+			format('avc1.640028', 1080, 'mp4', 30, 4000),
+			format('avc1.64002a', 1080, 'mp4', 60, 6000),
+			format('vp09.00.40.08', 1080, 'webm'),
+			format('av01.0.08M.08', 1080, 'mp4'),
+			format('avc1.4d401f', 720, 'mp4'),
+			format('vp09.00.51.08', 2160, 'webm'),
+			audio
+		]
+	};
+
+	it('swaps to the preferred codec at the same height', () => {
+		const stream = resolveFromInfo('x', video, ['h264', 'vp9']);
+		expect(stream.vcodec).toBe('avc1.64002a');
+		expect(stream.videoContainer).toBe('mp4');
+		expect(stream.audioUrl).toBe(audio.url);
+	});
+
+	it('never changes the height to get the codec', () => {
+		const uhd = { ...video, requested_formats: [format('vp09.00.51.08', 2160, 'webm'), audio] };
+		expect(resolveFromInfo('x', uhd, ['h264']).vcodec).toBe('vp09.00.51.08');
+	});
+
+	it('keeps the pick when it already is the first codec available', () => {
+		expect(resolveFromInfo('x', video, ['hevc', 'vp9']).vcodec).toBe('vp09.00.40.08');
+	});
+
+	it('follows a preference for a codec that plays worse', () => {
+		expect(resolveFromInfo('x', video, ['av1', 'h264']).vcodec).toBe('av01.0.08M.08');
+	});
+
+	it("keeps yt-dlp's pick without a preference", () => {
+		expect(resolveFromInfo('x', video).vcodec).toBe('vp09.00.40.08');
+	});
+});

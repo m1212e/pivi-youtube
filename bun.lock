@@ -5,7 +5,7 @@
     "": {
       "name": "pivi-app-youtube",
       "dependencies": {
-        "@pivi/sdk": "^0.3",
+        "@pivi/sdk": "^0.3.1",
         "vscode-jsonrpc": "^10.0.0",
         "youtubei.js": "^18.0.0",
         "zod": "^4.5.4",
@@ -47,7 +47,7 @@
 
     "@pivi/cli": ["@pivi/cli@0.4.0", "", { "dependencies": { "@clack/prompts": "^1.9.0", "@modelcontextprotocol/sdk": "^1.32.2", "tsdown": "^0.23.7", "zod": "^4.6.7" }, "peerDependencies": { "@pivi/sdk": "^0.3" }, "bin": { "pivi-app": "dist/cli.mjs" } }, "sha512-+FeIRmYo2IormDnPf0ep/lDNLhCiYrXFouAqwsNtNKHSrMZ3j+CmqTmEKOGyNjzXTw5o6nCyWgOqa9c0sD9pCA=="],
 
-    "@pivi/sdk": ["@pivi/sdk@0.3.0", "", { "peerDependencies": { "vscode-jsonrpc": ">=9.0.0", "zod": "^4.0.0" } }, "sha512-RO2GaNyJDaIh7ETdMbUopc4TaAbd9eE4U9S5kb1a5G9X6sxxP+7wAevIkDF6h3qcCX7Swy3LNmwhKvG/iWoDdg=="],
+    "@pivi/sdk": ["@pivi/sdk@0.3.1", "", { "peerDependencies": { "vscode-jsonrpc": ">=9.0.0", "zod": "^4.0.0" } }, "sha512-kKxZd2NDQFpzbqRQRK5oqaaQIZVZfT1Ctl4eODF0vUGZgSo6ZFArsdXz4Y04K1jjmwf2R+kYXndIHaLKAwyMWw=="],
 
     "@quansync/fs": ["@quansync/fs@1.1.0", "", { "dependencies": { "quansync": "^1.0.0" } }, "sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg=="],
 
