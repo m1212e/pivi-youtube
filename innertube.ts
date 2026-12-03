@@ -109,6 +109,11 @@ async function createWithRetry(): Promise<Innertube> {
 				...localeOptions,
 				cache: new UniversalCache(false),
 				enable_session_cache: false,
+				// The player script is only for deciphering stream URLs, which
+				// yt-dlp does here (stream.ts). Parsing it takes about 240 MiB,
+				// nearly all of the app's sandbox, and on a Pi a minute of CPU,
+				// for which pivi's watchdog stopped the app before it showed anything.
+				retrieve_player: false,
 				fetch: fetchWithTimeout
 			});
 		} catch (err) {
