@@ -11,7 +11,7 @@
         "zod": "^4.5.4",
       },
       "devDependencies": {
-        "@pivi/cli": "^0.4.0",
+        "@pivi/cli": "^0.4.1",
         "@types/node": "^26.6.6",
         "typescript": "^7.0.2",
         "vitest": "^5.1.0",
@@ -45,7 +45,7 @@
 
     "@oxc-project/types": ["@oxc-project/types@0.158.0", "", {}, "sha512-xZ66qA4WmLbTLlxH3mqMd8f9UKbaOzOT0ATwFf4DH/14pMgpUrtqtjyYzOQmgfl2a0iRAAMbQ9G1th/67jRzGw=="],
 
-    "@pivi/cli": ["@pivi/cli@0.4.0", "", { "dependencies": { "@clack/prompts": "^1.9.0", "@modelcontextprotocol/sdk": "^1.32.2", "tsdown": "^0.23.7", "zod": "^4.6.7" }, "peerDependencies": { "@pivi/sdk": "^0.3" }, "bin": { "pivi-app": "dist/cli.mjs" } }, "sha512-+FeIRmYo2IormDnPf0ep/lDNLhCiYrXFouAqwsNtNKHSrMZ3j+CmqTmEKOGyNjzXTw5o6nCyWgOqa9c0sD9pCA=="],
+    "@pivi/cli": ["@pivi/cli@0.4.1", "", { "dependencies": { "@clack/prompts": "^1.9.0", "@modelcontextprotocol/sdk": "^1.32.2", "tsdown": "^0.23.7", "zod": "^4.6.7" }, "peerDependencies": { "@pivi/sdk": "^0.3" }, "bin": { "pivi-app": "dist/cli.mjs" } }, "sha512-jSDaMTJJlJqKy/8NynmFShqiqaQpVXVOysGnNZDpTO2jJK9yZ/osfFvwzrUbiU/XOjbl9FoLyaRQNC7VevU26Q=="],
 
     "@pivi/sdk": ["@pivi/sdk@0.3.1", "", { "peerDependencies": { "vscode-jsonrpc": ">=9.0.0", "zod": "^4.0.0" } }, "sha512-kKxZd2NDQFpzbqRQRK5oqaaQIZVZfT1Ctl4eODF0vUGZgSo6ZFArsdXz4Y04K1jjmwf2R+kYXndIHaLKAwyMWw=="],
 
