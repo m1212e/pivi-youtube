@@ -11,7 +11,7 @@
 # which it does when certifi is absent. yt-dlp-ejs is the YouTube challenge
 # solver, which runs on the image's node (stream.ts passes --js-runtimes node).
 FROM docker.io/library/node:26-alpine
-ARG YTDLP_VERSION=2026.10.26
+ARG YTDLP_VERSION=2026.11.23
 RUN apk add --no-cache python3 \
 	&& python3 -m venv /opt/yt-dlp \
 	&& /opt/yt-dlp/bin/pip install --no-cache-dir "yt-dlp==${YTDLP_VERSION}" yt-dlp-ejs \
